@@ -1,0 +1,119 @@
+{
+  "default": [
+    "arrow",
+    "left-arrow",
+    "left_arrow",
+    "left_ptr",
+    "top_left_arrow"
+  ],
+  "context-menu": ["08ffe1e65f80fcfdf9fff11263e74c48"],
+  "pointer": [
+    "e29285e634086352946a0e7090d73106",
+    "hand",
+    "hand1",
+    "hand2",
+    "pointer2",
+    "pointing_hand"
+  ],
+  "progress": [
+    "00000000000000020006000e7e9ffc3f",
+    "08e8e1c95fe2fc01f976f1e063a24ccd",
+    "3ecb610c1bf2410f44200f48c40d3599",
+    "9116a3ea924ed2162ecab71ba103b17f",
+    "half-busy",
+    "left_ptr_watch"
+  ],
+  "wait": ["0426c94ea35c87780ff01dc239897213", "clock", "watch"],
+  "help": [
+    "5c6cd98b3f3ebcb1f9c7f1c204630408",
+    "d9ce0ab605698f320427677b458ad60b",
+    "dnd-ask",
+    "gumby",
+    "left_ptr_help",
+    "question_arrow",
+    "whats_this"
+  ],
+  "cell": ["plus"],
+  "crosshair": ["cross", "cross_reverse", "diamond_cross", "tcross"],
+  "text": ["00601b0000c030000018060000308d00", "ibeam", "xterm"],
+  "vertical-text": ["048008013003cff3c00c801001200000"],
+  "alias": [
+    "0876e1c15ff2fc01f906f1c363074c0f",
+    "3085a0e285430894940527032f8b26df",
+    "5c7388ec4f4bc7d0ebcb4687e87d5ddd",
+    "640fb0e74195791501fd1ed57b41487f",
+    "a2a266d0498c3104214a47bd64ab0fc8",
+    "dnd-link",
+    "link"
+  ],
+  "copy": [
+    "08ffe1cb5fe6fc01f906f1c063814ccf",
+    "1081e37283d90000800003c07f3ef6bf",
+    "6407b0e94181790501fd1e167b474872",
+    "9d7388ef4fcbc1d0ebcf4583ea7555fd",
+    "b66166c04f8c3109214a4fbd64a50fc8",
+    "dnd-copy"
+  ],
+  "move": [
+    "0e133a0778f8f0a2f5b3088dc174c952",
+    "4498f0e0c1937ffe01fd06f973665830",
+    "9081237383d90e509aa00f00170e968f",
+    "9d800788f1b08800ae810202380a0822",
+    "fcf21c00b30f7e3f83fe0dfd12e71cff",
+    "dnd-move",
+    "dnd-none",
+    "dragging",
+    "fleur",
+    "size-all"
+  ],
+  "not-allowed": [
+    "00c4610000d2e20000a3a50000439100",
+    "03b6e0fcb3499374a867c041f52298f0",
+    "310ebafe88f67c80876888b78f09609f",
+    "circle",
+    "crossed-circle",
+    "crossed_circle",
+    "forbidden"
+  ],
+  "grab": ["5aca4d189052212118709018842178c0", "openhand"],
+  "grabbing": ["208530c400c041818281048008011002", "closedhand"],
+  "all-scroll": [],
+  "col-resize": ["split_h"],
+  "row-resize": ["split_v"],
+  "n-resize": ["top_side"],
+  "e-resize": ["right_side"],
+  "s-resize": ["bottom_side"],
+  "w-resize": ["left_side"],
+  "ne-resize": ["top_right_corner"],
+  "nw-resize": ["top_left_corner"],
+  "se-resize": ["bottom_right_corner"],
+  "sw-resize": ["bottom_left_corner"],
+  "ew-resize": [
+    "028006030e0e7ebffc7f7070c0600140",
+    "800000020061340200cc660000580d80",
+    "h_double_arrow",
+    "sb_h_double_arrow",
+    "size_hor"
+  ],
+  "ns-resize": [
+    "00008160000006810000408080010102",
+    "double_arrow",
+    "sb_v_double_arrow",
+    "size_ver",
+    "v_double_arrow"
+  ],
+  "nesw-resize": [
+    "50585d75b494802d0151028115016902",
+    "fcf1c3c7cd4491d801f1e1c78f100000",
+    "fd_double_arrow",
+    "size_bdiag"
+  ],
+  "nwse-resize": [
+    "38c5dff7c7b8962045400281044508d2",
+    "c7088f0f3e6c8088236ef8e1e3e70000",
+    "bd_double_arrow",
+    "size_fdiag"
+  ],
+  "zoom-in": ["f41c0e382c94c0958e07017e42b00462", "zoom_in"],
+  "zoom-out": ["f41c0e382c97c0938e07017e42800402", "zoom_out"]
+}

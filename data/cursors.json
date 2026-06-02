@@ -1,0 +1,110 @@
+{
+  "default": {
+    "hotspot": [6, 5]
+  },
+  "context-menu": { "hotspot": [6, 5], "layers": ["default", "context-menu"] },
+  "pointer": {
+    "hotspot": [9, 7]
+  },
+  "wait": {
+    "hotspot": [10, 13],
+    "rotation_steps": 20
+  },
+  "progress": {
+    "hotspot": [6, 5],
+    "layers": ["default", "progress"],
+    "rotation_layer": "progress",
+    "rotation_steps": 20
+  },
+  "help": {
+    "hotspot": [6, 5],
+    "layers": ["default", "help"]
+  },
+  "cell": {
+    "hotspot": [12, 14]
+  },
+  "crosshair": {
+    "hotspot": [12, 14]
+  },
+  "text": {
+    "hotspot": [12, 14]
+  },
+  "vertical-text": {
+    "hotspot": [12, 13]
+  },
+  "alias": {
+    "hotspot": [9, 7],
+    "layers": ["default", "alias"]
+  },
+  "copy": {
+    "hotspot": [9, 7],
+    "layers": ["default", "copy"]
+  },
+  "move": {
+    "hotspot": [12, 14]
+  },
+  "no-drop": {
+    "hotspot": [9, 7],
+    "layers": ["default", "no-drop"]
+  },
+  "not-allowed": {
+    "hotspot": [12, 13]
+  },
+  "grab": {
+    "hotspot": [9, 12]
+  },
+  "grabbing": {
+    "hotspot": [9, 12]
+  },
+  "all-scroll": {
+    "hotspot": [12, 13]
+  },
+  "col-resize": {
+    "hotspot": [11, 14]
+  },
+  "row-resize": {
+    "hotspot": [11, 14]
+  },
+  "n-resize": {
+    "hotspot": [12, 14]
+  },
+  "e-resize": {
+    "hotspot": [12, 14]
+  },
+  "s-resize": {
+    "hotspot": [12, 14]
+  },
+  "w-resize": {
+    "hotspot": [12, 14]
+  },
+  "ne-resize": {
+    "hotspot": [12, 14]
+  },
+  "nw-resize": {
+    "hotspot": [12, 14]
+  },
+  "se-resize": {
+    "hotspot": [12, 14]
+  },
+  "sw-resize": {
+    "hotspot": [12, 14]
+  },
+  "ew-resize": {
+    "hotspot": [12, 14]
+  },
+  "ns-resize": {
+    "hotspot": [12, 14]
+  },
+  "nesw-resize": {
+    "hotspot": [12, 14]
+  },
+  "nwse-resize": {
+    "hotspot": [12, 14]
+  },
+  "zoom-in": {
+    "hotspot": [9, 9]
+  },
+  "zoom-out": {
+    "hotspot": [9, 9]
+  }
+}
