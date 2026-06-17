@@ -56,7 +56,7 @@ def export_inkscape(
     if output_format == "png":
         args.extend(["--export-type", "png"])
     else:
-        args.extend(["--export-type", "svg"])
+        args.extend(["--export-plain-svg", "--export-type", "svg"])
 
     if len(actions) > 0:
         args.append("--actions")
@@ -87,38 +87,76 @@ def write_xcursor_config(
 def build_all_cursors(cursors: Cursors, aliases: Aliases) -> None:
     """Build and symlink all cursors in `cursors.json`."""
     for cursor_name, cursor in cursors.items():
+        # remove existing Xcursor file
         xcursor_filename = f"{DIR_PNG}/xcursor_{cursor_name}"
 
         with contextlib.suppress(FileNotFoundError):
             Path(xcursor_filename).unlink()
 
-        layers = cursor["layers"] if cursor["layers"] is not None else [cursor_name]
+        layers = [cursor_name] if cursor["layers"] is None else cursor["layers"]
 
-        # build PNGs
-        for size in PNG_SIZES:
-            if cursor["rotation_steps"] is None:
-                # static (non-animated cursor)
-                filename = f"{DIR_PNG}/{cursor_name}_{size}.png"
-                export_inkscape(filename, "png", layers, [], size)
-            else:
-                # animated cursor
-                steps = cursor["rotation_steps"]
-                degrees = 360 // steps
-                rotation_layer = (
-                    cursor["rotation_layer"]
-                    if "rotation_layer" in cursor
-                    else layers[0]
+        svg_dirname = f"{DIR_SCALABLE}/{cursor_name}"
+        Path(svg_dirname).mkdir(parents=True, exist_ok=True)
+
+        if cursor["rotation_steps"] is None:
+            # build static PNGs
+            for size in PNG_SIZES:
+                filename_png = f"{DIR_PNG}/{cursor_name}_{size}.png"
+                export_inkscape(filename_png, "png", layers, [], size)
+                write_xcursor_config(xcursor_filename, cursor_name, cursor, size)
+
+            # build static SVG
+            filename_svg = f"{svg_dirname}/{cursor_name}.svg"
+            export_inkscape(filename_svg, "svg", layers, [], 32)
+
+            metadata = [
+                {
+                    "filename": f"{cursor_name}.svg",
+                    "hotspot_x": cursor["hotspot"][0],
+                    "hotspot_y": cursor["hotspot"][1],
+                    "nominal_size": 32,
+                },
+            ]
+            with Path(f"{svg_dirname}/metadata.json").open(mode="w+") as f:
+                json.dump(metadata, f)
+        else:
+            steps = cursor["rotation_steps"]
+            degrees = 360 // steps
+            rotation_layer = (
+                layers[0]
+                if cursor["rotation_layer"] is None
+                else cursor["rotation_layer"]
+            )
+
+            metadata = []
+
+            for i in range(steps):
+                actions = [
+                    f"select-by-id:{rotation_layer}",
+                    f"transform-rotate:{degrees * i}",
+                ]
+
+                # build animated PNGs
+                for size in PNG_SIZES:
+                    filename_png = f"{DIR_PNG}/{cursor_name}_{size}_{i}.png"
+                    export_inkscape(filename_png, "png", layers, actions, size)
+                    write_xcursor_config(xcursor_filename, cursor_name, cursor, size)
+
+                # build animated SVGs
+                filename_svg = f"{svg_dirname}/{cursor_name}_{i}.svg"
+                export_inkscape(filename_svg, "svg", layers, actions, 32)
+
+                metadata.append(
+                    {
+                        "filename": filename_svg,
+                        "delay": DELAY_MS,
+                        "hotspot_x": cursor["hotspot"][0],
+                        "hotspot_y": cursor["hotspot"][1],
+                        "nominal_size": 32,
+                    },
                 )
-
-                for i in range(steps):
-                    filename = f"{DIR_PNG}/{cursor_name}_{size}_{i}.png"
-                    actions = [
-                        f"select-by-id:{rotation_layer}",
-                        f"transform-rotate:{degrees * i}",
-                    ]
-                    export_inkscape(filename, "png", layers, actions, size)
-
-            write_xcursor_config(xcursor_filename, cursor_name, cursor, size)
+                with Path(f"{svg_dirname}/metadata.json").open(mode="w+") as f:
+                    json.dump(metadata, f)
 
         # build Xcursor file
         _ = subprocess.run(
@@ -131,9 +169,13 @@ def build_all_cursors(cursors: Cursors, aliases: Aliases) -> None:
             check=True,
         )
 
-        # link Xcursor aliases
+        # link Xcursor/SVG aliases
         for alias in aliases.get(cursor_name, []):
             Path(f"{DIR_XCURSOR}/{alias}").symlink_to(cursor_name)
+            Path(f"{DIR_SCALABLE}/{alias}").symlink_to(
+                cursor_name,
+                target_is_directory=True,
+            )
 
 
 def load_cursors(filename: str) -> Cursors:
