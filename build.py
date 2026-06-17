@@ -3,19 +3,19 @@ import json
 import math
 import shutil
 import subprocess
-import typing
 from pathlib import Path
+from typing import Literal, TypedDict, cast
 
 Aliases = dict[str, list[str]]
 
 
-class Cursor(typing.TypedDict):
+class Cursor(TypedDict):
     """Represents an entry in the `cursors.json` file."""
 
     hotspot: tuple[int, int]
-    layers: list[str]
-    rotation_layer: str
-    rotation_steps: int
+    layers: list[str] | None
+    rotation_layer: str | None
+    rotation_steps: int | None
 
 
 Cursors = dict[str, Cursor]
@@ -32,6 +32,7 @@ DIR_SCALABLE = f"{DIR_CURSOR}/cursors_scalable"
 
 def export_inkscape(
     output_filename: str,
+    output_format: Literal["svg", "png"],
     layers: list[str],
     actions: list[str],
     size: int,
@@ -42,8 +43,6 @@ def export_inkscape(
         SOURCE_FILE,
         "--export-filename",
         output_filename,
-        "--export-type",
-        "png",
         "--export-id",
         ";".join(layers),
         "--export-width",
@@ -53,6 +52,12 @@ def export_inkscape(
         "--export-id-only",
         "--export-area-page",
     ]
+
+    if output_format == "png":
+        args.extend(["--export-type", "png"])
+    else:
+        args.extend(["--export-type", "svg"])
+
     if len(actions) > 0:
         args.append("--actions")
         args.append(";".join(actions))
@@ -71,27 +76,30 @@ def write_xcursor_config(
     yhot = math.floor(cursor["hotspot"][1] * (size / 32))
 
     with Path(filename).open(mode="a") as f:
-        if "rotation_steps" not in cursor:
+        if cursor["rotation_steps"] is None:
             _ = f.write(f"{size} {xhot} {yhot} {DIR_PNG}/{cursor_name}_{size}.png\n")
             return
         for i in range(cursor["rotation_steps"]):
             filename = f"{DIR_PNG}/{cursor_name}_{size}_{i}.png"
-            _ = f.write(
-                f"{size} {xhot} {yhot} {filename} {DELAY_MS}\n",
-            )
+            _ = f.write(f"{size} {xhot} {yhot} {filename} {DELAY_MS}\n")
 
 
 def build_all_cursors(cursors: Cursors, aliases: Aliases) -> None:
     """Build and symlink all cursors in `cursors.json`."""
     for cursor_name, cursor in cursors.items():
-        with contextlib.suppress(FileNotFoundError):
-            Path(f"{DIR_PNG}/xcursor_{cursor_name}").unlink()
+        xcursor_filename = f"{DIR_PNG}/xcursor_{cursor_name}"
 
-        layers = cursor.get("layers", [cursor_name])
+        with contextlib.suppress(FileNotFoundError):
+            Path(xcursor_filename).unlink()
+
+        layers = cursor["layers"] if cursor["layers"] is not None else [cursor_name]
+
+        # build PNGs
         for size in PNG_SIZES:
-            if "rotation_steps" not in cursor:
+            if cursor["rotation_steps"] is None:
                 # static (non-animated cursor)
-                export_inkscape(f"{DIR_PNG}/{cursor_name}_{size}.png", layers, [], size)
+                filename = f"{DIR_PNG}/{cursor_name}_{size}.png"
+                export_inkscape(filename, "png", layers, [], size)
             else:
                 # animated cursor
                 steps = cursor["rotation_steps"]
@@ -101,36 +109,51 @@ def build_all_cursors(cursors: Cursors, aliases: Aliases) -> None:
                     if "rotation_layer" in cursor
                     else layers[0]
                 )
-                for i in range(steps):
-                    degrees_total = degrees * i
-                    export_inkscape(
-                        f"{DIR_PNG}/{cursor_name}_{size}_{i}.png",
-                        layers,
-                        [
-                            f"select-by-id:{rotation_layer}",
-                            f"transform-rotate:{degrees_total}",
-                        ],
-                        size,
-                    )
-            write_xcursor_config(
-                f"{DIR_PNG}/xcursor_{cursor_name}",
-                cursor_name,
-                cursor,
-                size,
-            )
 
+                for i in range(steps):
+                    filename = f"{DIR_PNG}/{cursor_name}_{size}_{i}.png"
+                    actions = [
+                        f"select-by-id:{rotation_layer}",
+                        f"transform-rotate:{degrees * i}",
+                    ]
+                    export_inkscape(filename, "png", layers, actions, size)
+
+            write_xcursor_config(xcursor_filename, cursor_name, cursor, size)
+
+        # build Xcursor file
         _ = subprocess.run(
             [
                 "/usr/bin/env",
                 "xcursorgen",
-                f"{DIR_PNG}/xcursor_{cursor_name}",
+                xcursor_filename,
                 f"{DIR_XCURSOR}/{cursor_name}",
             ],
             check=True,
         )
 
+        # link Xcursor aliases
         for alias in aliases.get(cursor_name, []):
             Path(f"{DIR_XCURSOR}/{alias}").symlink_to(cursor_name)
+
+
+def load_cursors(filename: str) -> Cursors:
+    """Load cursor data from `filename`."""
+    with Path(filename).open() as c:
+        cursors = cast("Cursors", json.load(c))
+
+    for cursor in cursors.values():
+        cursor["hotspot"] = cursor.get("hotspot")
+        cursor["layers"] = cursor.get("layers", None)
+        cursor["rotation_layer"] = cursor.get("rotation_layer", None)
+        cursor["rotation_steps"] = cursor.get("rotation_steps", None)
+
+    return cursors
+
+
+def load_aliases(filename: str) -> Aliases:
+    """Load all cursor aliases from `filename`."""
+    with Path(filename).open() as a:
+        return cast("Aliases", json.load(a))
 
 
 def main() -> None:
@@ -139,10 +162,8 @@ def main() -> None:
         Path(directory).mkdir(parents=True, exist_ok=True)
     _ = shutil.copy("index.theme", f"{DIR_CURSOR}/index.theme")
 
-    with Path("data/cursors.json").open() as c:
-        cursors: Cursors = json.load(c)
-    with Path("data/aliases.json").open() as a:
-        aliases: Aliases = json.load(a)
+    cursors = load_cursors("data/cursors.json")
+    aliases = load_aliases("data/aliases.json")
 
     build_all_cursors(cursors, aliases)
 
