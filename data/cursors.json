@@ -2,23 +2,12 @@
   "default": {
     "hotspot": [6, 5]
   },
-  "context-menu": { "hotspot": [6, 5], "layers": ["default", "context-menu"] },
   "pointer": {
     "hotspot": [9, 7]
   },
   "wait": {
     "hotspot": [10, 13],
     "rotation_steps": 20
-  },
-  "progress": {
-    "hotspot": [6, 5],
-    "layers": ["default", "progress"],
-    "rotation_layer": "progress",
-    "rotation_steps": 20
-  },
-  "help": {
-    "hotspot": [6, 5],
-    "layers": ["default", "help"]
   },
   "cell": {
     "hotspot": [12, 14]
@@ -32,20 +21,8 @@
   "vertical-text": {
     "hotspot": [12, 13]
   },
-  "alias": {
-    "hotspot": [9, 7],
-    "layers": ["default", "alias"]
-  },
-  "copy": {
-    "hotspot": [9, 7],
-    "layers": ["default", "copy"]
-  },
   "move": {
     "hotspot": [12, 14]
-  },
-  "no-drop": {
-    "hotspot": [9, 7],
-    "layers": ["default", "no-drop"]
   },
   "not-allowed": {
     "hotspot": [12, 13]
@@ -58,6 +35,12 @@
   },
   "all-scroll": {
     "hotspot": [12, 13]
+  },
+  "zoom-in": {
+    "hotspot": [9, 9]
+  },
+  "zoom-out": {
+    "hotspot": [9, 9]
   },
   "col-resize": {
     "hotspot": [11, 14]
@@ -101,10 +84,27 @@
   "nwse-resize": {
     "hotspot": [12, 14]
   },
-  "zoom-in": {
-    "hotspot": [9, 9]
+  "context-menu": { "hotspot": [6, 5], "layers": ["default", "context-menu"] },
+  "progress": {
+    "hotspot": [6, 5],
+    "layers": ["default", "progress"],
+    "rotation_layer": "progress",
+    "rotation_steps": 20
   },
-  "zoom-out": {
-    "hotspot": [9, 9]
+  "help": {
+    "hotspot": [6, 5],
+    "layers": ["default", "help"]
+  },
+  "alias": {
+    "hotspot": [9, 7],
+    "layers": ["default", "alias"]
+  },
+  "copy": {
+    "hotspot": [9, 7],
+    "layers": ["default", "copy"]
+  },
+  "no-drop": {
+    "hotspot": [9, 7],
+    "layers": ["default", "no-drop"]
   }
 }
