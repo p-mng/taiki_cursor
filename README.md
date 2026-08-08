@@ -1,6 +1,6 @@
 # Taiki Cursor 大気
 
-A free, scalable cursor theme, designed to look pixel-perfect on a variety of resolutions (optimized for 1x, 1.5x, and 2x scaling).
+A free, scalable cursor theme.
 
 <img src="assets/preview.png" alt="Cursor Theme Preview" width="375" />
 
