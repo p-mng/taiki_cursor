@@ -22,7 +22,7 @@ Cursors = dict[str, Cursor]
 
 SOURCE_FILE = "taiki_cursor.svg"
 DELAY_MS = 35
-PNG_SIZES = [32, 48, 64, 96, 128]
+PNG_SIZES = [24, 36, 48, 72, 96]
 
 DIR_PNG = "pngs"
 DIR_CURSOR = "dist/taiki_cursor"

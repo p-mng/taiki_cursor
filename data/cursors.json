@@ -1,110 +1,110 @@
 {
   "default": {
-    "hotspot": [6, 5]
+    "hotspot": [2, 2]
   },
   "pointer": {
-    "hotspot": [9, 7]
+    "hotspot": [4, 4]
   },
   "wait": {
-    "hotspot": [10, 13],
+    "hotspot": [9, 10],
     "rotation_steps": 20
   },
   "cell": {
-    "hotspot": [12, 14]
+    "hotspot": [11, 11]
   },
   "crosshair": {
-    "hotspot": [12, 14]
+    "hotspot": [11, 11]
   },
   "text": {
-    "hotspot": [12, 14]
+    "hotspot": [11, 11]
   },
   "vertical-text": {
-    "hotspot": [12, 13]
+    "hotspot": [11, 10]
   },
   "move": {
-    "hotspot": [12, 14]
+    "hotspot": [11, 11]
   },
   "not-allowed": {
-    "hotspot": [12, 13]
+    "hotspot": [11, 10]
   },
   "grab": {
-    "hotspot": [9, 12]
+    "hotspot": [8, 9]
   },
   "grabbing": {
-    "hotspot": [9, 12]
+    "hotspot": [8, 9]
   },
   "all-scroll": {
-    "hotspot": [12, 13]
+    "hotspot": [11, 10]
   },
   "zoom-in": {
-    "hotspot": [9, 9]
+    "hotspot": [8, 6]
   },
   "zoom-out": {
-    "hotspot": [9, 9]
+    "hotspot": [8, 6]
   },
   "col-resize": {
-    "hotspot": [11, 14]
+    "hotspot": [9, 10]
   },
   "row-resize": {
-    "hotspot": [11, 14]
+    "hotspot": [9, 10]
   },
   "n-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "e-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "s-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "w-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "ne-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "nw-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "se-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "sw-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "ew-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "ns-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "nesw-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
   "nwse-resize": {
-    "hotspot": [12, 14]
+    "hotspot": [10, 10]
   },
-  "context-menu": { "hotspot": [6, 5], "layers": ["default", "context-menu"] },
+  "context-menu": { "hotspot": [2, 2], "layers": ["default", "context-menu"] },
   "progress": {
-    "hotspot": [6, 5],
+    "hotspot": [2, 2],
     "layers": ["default", "progress"],
     "rotation_layer": "progress",
     "rotation_steps": 20
   },
   "help": {
-    "hotspot": [6, 5],
+    "hotspot": [2, 2],
     "layers": ["default", "help"]
   },
   "alias": {
-    "hotspot": [9, 7],
+    "hotspot": [2, 2],
     "layers": ["default", "alias"]
   },
   "copy": {
-    "hotspot": [9, 7],
+    "hotspot": [2, 2],
     "layers": ["default", "copy"]
   },
   "no-drop": {
-    "hotspot": [9, 7],
+    "hotspot": [2, 2],
     "layers": ["default", "no-drop"]
   }
 }
