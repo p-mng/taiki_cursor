@@ -1,10 +1,9 @@
 import contextlib
 import json
 import math
-import shutil
 import subprocess
 from pathlib import Path
-from typing import Literal, TypedDict, cast
+from typing import NamedTuple, TypedDict, cast
 
 Aliases = dict[str, list[str]]
 
@@ -20,19 +19,39 @@ class Cursor(TypedDict):
 
 Cursors = dict[str, Cursor]
 
+
+class Variant(NamedTuple):
+    """A build variant of the cursor theme."""
+
+    dirname: str
+    name: str
+    invert: bool
+    shadow: bool
+
+
 SOURCE_FILE = "taiki_cursor.svg"
 DELAY_MS = 35
 PNG_SIZES = [24, 36, 48, 72, 96]
 
+# drop shadow, scaled per 24px of cursor size from the approved preview
+SHADOW_OPACITY = 35
+SHADOW_SIGMA = 0.75
+SHADOW_OFFSET = 0.6
+
 DIR_PNG = "pngs"
-DIR_CURSOR = "dist/taiki_cursor"
-DIR_XCURSOR = f"{DIR_CURSOR}/cursors"
-DIR_SCALABLE = f"{DIR_CURSOR}/cursors_scalable"
+DIR_DIST = "dist"
+
+# the first variant is exported from Inkscape; the others derive from its PNGs
+VARIANTS = [
+    Variant("taiki_cursor", "Taiki", False, False),
+    Variant("taiki_cursor_shadow", "Taiki Shadow", False, True),
+    Variant("taiki_cursor_black", "Taiki Black", True, False),
+    Variant("taiki_cursor_black_shadow", "Taiki Black Shadow", True, True),
+]
 
 
 def export_inkscape(
     output_filename: str,
-    output_format: Literal["svg", "png"],
     layers: list[str],
     actions: list[str],
     size: int,
@@ -51,12 +70,9 @@ def export_inkscape(
         f"{size}",
         "--export-id-only",
         "--export-area-page",
+        "--export-type",
+        "png",
     ]
-
-    if output_format == "png":
-        args.extend(["--export-type", "png"])
-    else:
-        args.extend(["--export-plain-svg", "--export-type", "svg"])
 
     if len(actions) > 0:
         args.append("--actions")
@@ -65,11 +81,75 @@ def export_inkscape(
     _ = subprocess.run(args, check=True)
 
 
+def shadow_args(size: int) -> list[str]:
+    """Return ImageMagick arguments to add a drop shadow to a `size` px PNG."""
+    scale = size / 24
+    sigma = SHADOW_SIGMA * scale
+    offset = SHADOW_OFFSET * scale
+    pad = math.ceil(offset + 3 * sigma)
+
+    return [
+        "(",
+        "+clone",
+        "-background",
+        "black",
+        "-shadow",
+        f"{SHADOW_OPACITY}x{sigma:g}+{offset:g}+{offset:g}",
+        ")",
+        "+swap",
+        "-background",
+        "none",
+        "-compose",
+        "over",
+        "-composite",
+        # anchor the cursor and pad the canvas for the shadow
+        "-gravity",
+        "NorthWest",
+        "-background",
+        "none",
+        "-extent",
+        f"{size + pad}x{size + pad}",
+    ]
+
+
+def transform_png(
+    filename_src: str,
+    filename_dst: str,
+    size: int,
+    variant: Variant,
+) -> None:
+    """Apply a variant's inversion and drop shadow to a PNG."""
+    args = ["magick", filename_src]
+
+    if variant.invert:
+        args.extend(["-channel", "RGB", "-negate", "+channel"])
+
+    if variant.shadow:
+        args.extend(shadow_args(size))
+
+    args.append(filename_dst)
+    _ = subprocess.run(args, check=True)
+
+
+def write_index_theme(filename: str, name: str) -> None:
+    """Write the `index.theme` file with the theme set to `name`."""
+    content = (
+        Path("index.theme")
+        .read_text()
+        .replace(
+            "Name = Taiki",
+            f"Name = {name}",
+        )
+    )
+    _ = Path(filename).write_text(content)
+
+
 def write_xcursor_config(
     filename: str,
     cursor_name: str,
     cursor: Cursor,
     size: int,
+    dir_png: str,
 ) -> None:
     """Write an Xcursor config file for use with `xcursorgen`."""
     xhot = math.floor(cursor["hotspot"][0] * (size / 32))
@@ -77,105 +157,108 @@ def write_xcursor_config(
 
     with Path(filename).open(mode="a") as f:
         if cursor["rotation_steps"] is None:
-            _ = f.write(f"{size} {xhot} {yhot} {DIR_PNG}/{cursor_name}_{size}.png\n")
+            _ = f.write(f"{size} {xhot} {yhot} {dir_png}/{cursor_name}_{size}.png\n")
             return
         for i in range(cursor["rotation_steps"]):
-            filename = f"{DIR_PNG}/{cursor_name}_{size}_{i}.png"
+            filename = f"{dir_png}/{cursor_name}_{size}_{i}.png"
             _ = f.write(f"{size} {xhot} {yhot} {filename} {DELAY_MS}\n")
 
 
 def build_all_cursors(cursors: Cursors, aliases: Aliases) -> None:
     """Build and symlink all cursors in `cursors.json`."""
-    for cursor_name, cursor in cursors.items():
-        # remove existing Xcursor file
-        xcursor_filename = f"{DIR_PNG}/xcursor_{cursor_name}"
+    for variant in VARIANTS:
+        base = not (variant.invert or variant.shadow)
+        dir_png = f"{DIR_PNG}/{variant.dirname}"
+        dir_cursor = f"{DIR_DIST}/{variant.dirname}"
+        dir_xcursor = f"{dir_cursor}/cursors"
 
-        with contextlib.suppress(FileNotFoundError):
-            Path(xcursor_filename).unlink()
+        Path(dir_png).mkdir(parents=True, exist_ok=True)
+        Path(dir_xcursor).mkdir(parents=True, exist_ok=True)
+        write_index_theme(f"{dir_cursor}/index.theme", variant.name)
 
-        layers = [cursor_name] if cursor["layers"] is None else cursor["layers"]
+        for cursor_name, cursor in cursors.items():
+            # remove existing Xcursor file
+            xcursor_filename = f"{dir_png}/xcursor_{cursor_name}"
 
-        svg_dirname = f"{DIR_SCALABLE}/{cursor_name}"
-        Path(svg_dirname).mkdir(parents=True, exist_ok=True)
+            with contextlib.suppress(FileNotFoundError):
+                Path(xcursor_filename).unlink()
 
-        if cursor["rotation_steps"] is None:
-            # build static PNGs
-            for size in PNG_SIZES:
-                filename_png = f"{DIR_PNG}/{cursor_name}_{size}.png"
-                export_inkscape(filename_png, "png", layers, [], size)
-                write_xcursor_config(xcursor_filename, cursor_name, cursor, size)
+            layers = [cursor_name] if cursor["layers"] is None else cursor["layers"]
 
-            # build static SVG
-            filename_svg = f"{svg_dirname}/{cursor_name}.svg"
-            export_inkscape(filename_svg, "svg", layers, [], 32)
-
-            metadata = [
-                {
-                    "filename": f"{cursor_name}.svg",
-                    "hotspot_x": cursor["hotspot"][0],
-                    "hotspot_y": cursor["hotspot"][1],
-                    "nominal_size": 32,
-                },
-            ]
-            with Path(f"{svg_dirname}/metadata.json").open(mode="w+") as f:
-                json.dump(metadata, f)
-        else:
-            steps = cursor["rotation_steps"]
-            degrees = 360 // steps
-            rotation_layer = (
-                layers[0]
-                if cursor["rotation_layer"] is None
-                else cursor["rotation_layer"]
-            )
-
-            metadata = []
-
-            for i in range(steps):
-                actions = [
-                    f"select-by-id:{rotation_layer}",
-                    f"transform-rotate:{degrees * i}",
-                ]
-
-                # build animated PNGs
+            if cursor["rotation_steps"] is None:
+                # build static PNGs
                 for size in PNG_SIZES:
-                    filename_png = f"{DIR_PNG}/{cursor_name}_{size}_{i}.png"
-                    export_inkscape(filename_png, "png", layers, actions, size)
-                    write_xcursor_config(xcursor_filename, cursor_name, cursor, size)
-
-                # build animated SVGs
-                filename_svg = f"{svg_dirname}/{cursor_name}_{i}.svg"
-                export_inkscape(filename_svg, "svg", layers, actions, 32)
-
-                metadata.append(
-                    {
-                        "filename": filename_svg,
-                        "delay": DELAY_MS,
-                        "hotspot_x": cursor["hotspot"][0],
-                        "hotspot_y": cursor["hotspot"][1],
-                        "nominal_size": 32,
-                    },
+                    filename_png = f"{dir_png}/{cursor_name}_{size}.png"
+                    if base:
+                        export_inkscape(filename_png, layers, [], size)
+                    else:
+                        transform_png(
+                            f"{DIR_PNG}/taiki_cursor/{cursor_name}_{size}.png",
+                            filename_png,
+                            size,
+                            variant,
+                        )
+                    write_xcursor_config(
+                        xcursor_filename,
+                        cursor_name,
+                        cursor,
+                        size,
+                        dir_png,
+                    )
+            else:
+                steps = cursor["rotation_steps"]
+                degrees = 360 // steps
+                rotation_layer = (
+                    layers[0]
+                    if cursor["rotation_layer"] is None
+                    else cursor["rotation_layer"]
                 )
-                with Path(f"{svg_dirname}/metadata.json").open(mode="w+") as f:
-                    json.dump(metadata, f)
 
-        # build Xcursor file
-        _ = subprocess.run(
-            [
-                "/usr/bin/env",
-                "xcursorgen",
-                xcursor_filename,
-                f"{DIR_XCURSOR}/{cursor_name}",
-            ],
-            check=True,
-        )
+                for i in range(steps):
+                    actions = [
+                        f"select-by-id:{rotation_layer}",
+                        f"transform-rotate:{degrees * i}",
+                    ]
 
-        # link Xcursor/SVG aliases
-        for alias in aliases.get(cursor_name, []):
-            Path(f"{DIR_XCURSOR}/{alias}").symlink_to(cursor_name)
-            Path(f"{DIR_SCALABLE}/{alias}").symlink_to(
-                cursor_name,
-                target_is_directory=True,
+                    # build animated PNGs
+                    for size in PNG_SIZES:
+                        filename_png = f"{dir_png}/{cursor_name}_{size}_{i}.png"
+                        if base:
+                            export_inkscape(
+                                filename_png,
+                                layers,
+                                actions,
+                                size,
+                            )
+                        else:
+                            transform_png(
+                                f"{DIR_PNG}/taiki_cursor/{cursor_name}_{size}_{i}.png",
+                                filename_png,
+                                size,
+                                variant,
+                            )
+                        write_xcursor_config(
+                            xcursor_filename,
+                            cursor_name,
+                            cursor,
+                            size,
+                            dir_png,
+                        )
+
+            # build Xcursor file
+            _ = subprocess.run(
+                [
+                    "/usr/bin/env",
+                    "xcursorgen",
+                    xcursor_filename,
+                    f"{dir_xcursor}/{cursor_name}",
+                ],
+                check=True,
             )
+
+            # link Xcursor aliases
+            for alias in aliases.get(cursor_name, []):
+                Path(f"{dir_xcursor}/{alias}").symlink_to(cursor_name)
 
 
 def load_cursors(filename: str) -> Cursors:
@@ -200,10 +283,6 @@ def load_aliases(filename: str) -> Aliases:
 
 def main() -> None:
     """Build the cursor theme."""
-    for directory in [DIR_PNG, DIR_XCURSOR, DIR_SCALABLE]:
-        Path(directory).mkdir(parents=True, exist_ok=True)
-    _ = shutil.copy("index.theme", f"{DIR_CURSOR}/index.theme")
-
     cursors = load_cursors("data/cursors.json")
     aliases = load_aliases("data/aliases.json")
 

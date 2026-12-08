@@ -19,7 +19,7 @@ jobs:
       - name: Create archive
         run: |
           cd dist/
-          tar -cvaf taiki_cursor.tar.gz taiki_cursor/
+          tar -cvaf taiki_cursor.tar.gz taiki_cursor/ taiki_cursor_shadow/ taiki_cursor_black/ taiki_cursor_black_shadow/
       - uses: actions/upload-artifact@v7
         with:
           path: dist/taiki_cursor.tar.gz

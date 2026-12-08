@@ -14,8 +14,6 @@ Help is always welcome. However, I would like to discuss large changes, such as 
 
 The following features are planned and could be added in the future:
 
-- Optional drop shadow support
-- An inverted/black/dark version of the theme
 - Windows support
 - Support for the [hyprcursor](https://github.com/hyprwm/hyprcursor) format
 - More "novelty" cursors (e.g., `pirate`, `wayland-cursor`, and `coffee_mug`)
