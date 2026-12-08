@@ -2,7 +2,21 @@
 
 A free, scalable cursor theme.
 
-<img src="assets/preview.png" alt="Cursor Theme Preview" width="375" />
+| Light Theme                      | Dark Theme                     |
+| -------------------------------- | ------------------------------ |
+| ![Light Theme](assets/light.png) | ![Dark Theme](assets/dark.png) |
+
+## Features
+
+- Pixel-perfect rendering on different resolutions (`24px`, `36px`, `48px`, `72px`, and `96px` variants are built by default)
+- Light and dark variants, with and without drop shadows
+
+## Installation
+
+1. Install Python, Inkscape, ImageMagick, and xcursorgen
+2. Build the cursor theme with `make build`
+3. Install manually or run `sudo make install`
+4. Select one of the installed cursor variants in your desktop environment's settings
 
 ## Contributing
 
@@ -24,9 +38,10 @@ The theme is fully designed using Inkscape, and relies on a custom build pipelin
 
 - The cursor's design is heavily based on [White Cursor](https://www.deviantart.com/1davi/art/White-Cursor-382757360) by 1davi
 - Most aliases were taken straight from [hackneyed-x11-cursors](https://gitlab.com/Enthymeme/hackneyed-x11-cursors) by Richard Ferreira
+- Preview background by [@danesduet](https://unsplash.com/@danesduet)
 
 ## Licensing
 
 ![CC BY-SA 4.0 Badge](https://licensebuttons.net/l/by-sa/4.0/88x31.png)
 
-All source code files in this repository (e.g., build scripts) is licensed under the MIT License. Media files, including the cursor source file (`taiki_cursor.svg`) and image assets, are licensed under the Creative Commons BY-SA 4.0 license.
+All source code files in this repository (e.g., build scripts) are licensed under the MIT License. Media files, including the cursor source file (`taiki_cursor.svg`) and image assets, are licensed under the Creative Commons BY-SA 4.0 license.
