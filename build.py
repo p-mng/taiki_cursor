@@ -258,7 +258,10 @@ def build_all_cursors(cursors: Cursors, aliases: Aliases) -> None:
 
             # link Xcursor aliases
             for alias in aliases.get(cursor_name, []):
-                Path(f"{dir_xcursor}/{alias}").symlink_to(cursor_name)
+                filename = f"{dir_xcursor}/{alias}"
+                with contextlib.suppress(FileNotFoundError):
+                    Path(filename).unlink()
+                Path(filename).symlink_to(cursor_name)
 
 
 def load_cursors(filename: str) -> Cursors:
