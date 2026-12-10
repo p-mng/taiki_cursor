@@ -1,5 +1,7 @@
 # Taiki Cursor 大気
 
+![AUR Version](https://img.shields.io/aur/version/xcursor-taiki-git) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/p-mng/taiki_cursor/build-cursor.yaml)
+
 A free, scalable cursor theme.
 
 | Light Theme                      | Dark Theme                     |
@@ -13,10 +15,14 @@ A free, scalable cursor theme.
 
 ## Installation
 
+A package is available on the AUR: [`xcursor-taiki-git`](https://aur.archlinux.org/packages/xcursor-taiki-git). Manual installation:
+
 1. Install Python, Inkscape, ImageMagick, and xcursorgen
 2. Build the cursor theme with `make build`
 3. Install manually or run `sudo make install`
 4. Select one of the installed cursor variants in your desktop environment's settings
+
+Uninstall using `sudo make uninstall`.
 
 ## Contributing
 
